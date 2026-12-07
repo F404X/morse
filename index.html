@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morsel · Morse Code</title>
+<style>
+:root{--bg:#100e0b;--ink:#eadfc8;--dim:#857a68;--gold:#c9a66b;--line:#a88d63;--on:#46ff52;--bad:#ff5b4a;--warn:#ffd23f}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse at 50% 20%,#2b251d,var(--bg) 70%) fixed;color:var(--ink);font:16px/1.4 "Segoe UI",system-ui,sans-serif;display:flex;justify-content:center;padding:16px;-webkit-user-select:none;user-select:none}
+main{width:min(560px,100%)}
+h1{font-weight:300;letter-spacing:.3em;text-align:center;margin:8px 0 0}
+.sub{text-align:center;color:var(--dim);margin:4px 0 20px}
+fieldset{border:1px solid #3a3227;border-radius:12px;margin:0 0 14px;padding:10px 12px}
+legend{color:var(--gold);padding:0 6px;font-size:.85em;letter-spacing:.1em;text-transform:uppercase}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;color:var(--ink);background:#221e18;border:1px solid #4a4032;border-radius:10px;padding:8px 12px;cursor:pointer;flex:1}
+button:hover{border-color:var(--gold)}
+button:focus-visible{outline:2px solid var(--on);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--gold);background:#3a3122;color:#fff}
+#lessons{margin-top:10px}
+#lessons button{flex:1 1 45%;font-size:.85em}
+.desc{color:var(--dim);font-size:.85em;margin:8px 2px 0;min-height:1.2em}
+.go{background:var(--gold);color:#1a150f;font-weight:600;letter-spacing:.1em;width:100%;padding:12px}
+#game{touch-action:none;cursor:pointer}
+.bar{display:flex;gap:10px;align-items:center;color:var(--dim);font-size:.9em}
+.bar button{flex:0 0 auto;padding:4px 10px}
+#stat{margin-left:auto}
+#target{font:600 clamp(20px,5vw,30px)/1.3 ui-monospace,Consolas,monospace;letter-spacing:.15em;text-align:center;margin:10px 0 0;word-break:break-word}
+#target .ok{color:var(--on)}
+#target .cur{color:#fff;text-decoration:underline;text-underline-offset:6px}
+#target .todo{color:var(--dim)}
+#orig{text-align:center;color:var(--dim);font-size:.9em;min-height:1.3em}
+#tip{text-align:center;color:var(--on);min-height:1.4em;font-family:ui-monospace,Consolas,monospace}
+#maps svg{display:block;width:100%;max-height:60vh;margin:4px auto}
+#pages{margin-top:6px}
+.ext .lbl{font-size:13px;font-weight:700}
+.ext .node.on .lbl,.ext .node.tent .lbl,.ext .node.hit .lbl,.ext .node.miss .lbl{fill:#10200f}
+.card{fill:url(#cardg);stroke:var(--gold);stroke-width:4}
+.hole{fill:var(--bg);stroke:var(--gold);stroke-width:3}
+.ttl{fill:var(--ink);font-size:28px;font-weight:300;letter-spacing:2px}
+.ant{fill:none;stroke:var(--gold);stroke-width:2.5}
+.ant.on{stroke:var(--on);filter:url(#glow)}
+.edge{stroke:var(--line);stroke-width:3}
+.edge.guide{stroke:#2f8f36;stroke-dasharray:5 4}
+.edge.on{stroke:var(--on);filter:url(#glow)}
+.edge.tent{stroke:var(--warn);filter:url(#glow)}
+.node circle,.node rect{fill:#262a1f;stroke:var(--gold);stroke-width:2.5;transition:fill .1s}
+.node.guide circle,.node.guide rect{stroke:var(--on);animation:pulse 1s infinite alternate}
+.node.on circle,.node.on rect,.node.hit circle,.node.hit rect{fill:var(--on);stroke:#c8ffc8;filter:url(#glow)}
+.node.miss circle,.node.miss rect{fill:var(--bad);stroke:#ffd0c8;filter:url(#glow)}
+.node.tent circle,.node.tent rect{fill:var(--warn);stroke:#fff3b0;filter:url(#glow)}
+.node.next circle,.node.next rect{stroke:var(--warn);stroke-width:5}
+.edge.guide.next{stroke:var(--warn)}
+#tip .sy{opacity:.5}#tip .sy.dn{color:var(--on);opacity:1}#tip .sy.nx{color:var(--warn);opacity:1;font-size:1.5em}
+#tip b.nx{color:var(--warn)}
+.ext .ttl{font-size:22px}
+.lbl{fill:var(--ink);font-size:18px;text-anchor:middle;dominant-baseline:central}
+.nolabels .lbl{display:none}
+@keyframes pulse{to{stroke-opacity:.25}}
+#code{text-align:center;font:700 34px/1 ui-monospace,Consolas,monospace;min-height:38px;letter-spacing:.15em}
+#code.bad{color:var(--bad)}
+#msg{text-align:center;min-height:1.4em}
+#out{text-align:center;font:22px ui-monospace,Consolas,monospace;min-height:1.4em;word-break:break-all;color:var(--on)}
+.howto{text-align:center;color:var(--dim);font-size:.8em;margin:6px 0}
+dialog{background:#1e1a15;color:var(--ink);border:1px solid var(--gold);border-radius:16px;padding:20px 24px;min-width:280px;text-align:center}
+dialog::backdrop{background:#000b}
+#resBody{white-space:pre-line}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="cardg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2620"/><stop offset="1" stop-color="#15120e"/></linearGradient>
+  <filter id="glow" filterUnits="userSpaceOnUse" x="-1000" y="-1000" width="4000" height="4000"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs></svg>
+<main>
+<section id="menu">
+  <h1 data-t="title"></h1>
+  <p class="sub" data-t="sub"></p>
+  <fieldset><legend data-t="lang"></legend><div class="row">
+    <button data-lang="pt-BR">PT-BR</button><button data-lang="en-US">EN-US</button><button data-lang="es-ES">ES-ES</button>
+  </div></fieldset>
+  <fieldset><legend data-t="diff"></legend><div class="row">
+    <button data-diff="easy" data-t="easy"></button><button data-diff="medium" data-t="medium"></button><button data-diff="hard" data-t="hard"></button>
+  </div><p class="desc" id="diffD"></p></fieldset>
+  <fieldset><legend data-t="mode"></legend><div class="row">
+    <button data-mode="fund" data-t="fund"></button><button data-mode="texts" data-t="texts"></button><button data-mode="free" data-t="free"></button>
+  </div><p class="desc" id="modeD"></p><div class="row" id="lessons"></div></fieldset>
+  <button class="go" id="start" data-t="start"></button>
+</section>
+
+<section id="game" hidden aria-label="Morse key: tap for dot, hold for dash">
+  <div class="bar"><button id="back" data-t="menu"></button><span id="mode"></span><span id="stat"></span></div>
+  <div id="target"></div>
+  <div id="orig"></div>
+  <div id="tip"></div>
+  <div id="maps">
+  <svg id="map" viewBox="0 0 460 490" role="img" aria-label="Morse code tree">
+    <rect class="card" x="4" y="4" width="452" height="482" rx="26"/>
+    <text class="ttl" x="60" y="52">MORSE</text><text class="ttl" x="290" y="52">CODE</text>
+    <circle class="hole" cx="428" cy="38" r="13"/>
+    <g id="edges"></g>
+    <path id="ant" class="ant" d="M206 74H234L220 96ZM220 96V110M213 74L220 88L227 74"/>
+    <g id="nodes"></g>
+  </svg>
+  </div>
+  <div class="row" id="pages" hidden><button data-page="abc" data-t="pageAbc"></button><button data-page="num" data-t="pageNum"></button><button data-page="sym" data-t="pageSym"></button></div>
+  <div id="code"></div>
+  <div id="msg" aria-live="polite"></div>
+  <div id="out" aria-live="polite"></div>
+  <p class="howto" data-t="howto"></p>
+  <p class="howto" data-t="mapHint"></p>
+</section>
+</main>
+
+<dialog id="res">
+  <h2 data-t="done"></h2>
+  <p id="resBody"></p>
+  <div class="row"><button id="next" data-t="next"></button><button id="resMenu" data-t="menu"></button></div>
+</dialog>
+
+<script>
+// code: [letter, x, y, label dx, label dy] — layout copied from the keychain card
+const NODES={
+  '.':['E',260,110,0,-22],'..':['I',310,110,0,-22],'...':['S',360,110,0,-22],'....':['H',410,110,0,-22],
+  '-':['T',180,110,0,-22],'--':['M',125,110,0,-22],'---':['O',70,110,0,-22],
+  '..-':['U',310,165,-20,0],'..-.':['F',310,220,22,0],'...-':['V',360,165,20,0],
+  '--.':['G',125,165,22,0],'--.-':['Q',70,165,0,22],'--..':['Z',125,220,22,0],
+  '-.':['N',180,280,20,-16],'-.-':['K',125,280,0,-20],'-.--':['Y',70,280,0,-20],'-.-.':['C',125,335,22,0],
+  '-..':['D',180,390,20,-16],'-..-':['X',125,390,-26,0],'-...':['B',180,445,-22,0],
+  '.-':['A',260,280,-20,0],'.-.':['R',310,280,0,22],'.-..':['L',360,280,22,0],
+  '.--':['W',260,390,-20,0],'.--.':['P',310,390,22,0],'.---':['J',260,445,20,0]};
+const ROOT=[220,110];
+const EXT={1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.',0:'-----',
+  '.':'.-.-.-',',':'--..--','?':'..--..',"'":'.----.','!':'-.-.--','/':'-..-.','(':'-.--.',')':'-.--.-','&':'.-...',':':'---...',';':'-.-.-.',
+  '=':'-...-','+':'.-.-.','-':'-....-','_':'..--.-','"':'.-..-.','$':'...-..-','@':'.--.-.'};
+const CODE={...Object.fromEntries(Object.entries(NODES).map(([c,n])=>[n[0],c])),...EXT};
+const TABLE=Object.fromEntries(Object.entries(CODE).map(([c,k])=>[k,c])); // code -> character
+// lessons: letters by tree depth (1 symbol, 2 symbols, ...), then digits, then punctuation
+const LESSONS=[1,2,3,4].map(n=>Object.keys(NODES).filter(c=>c.length===n).map(c=>NODES[c][0]))
+  .concat(['12345','67890',".,?'!/()",'&:;=+-_"$@'].map(s=>[...s]));
+const esc=s=>s.replace(/[&<>]/g,c=>'&#'+c.charCodeAt(0)+';');
+// Timing is relative to a dot unit u (ms) that adapts to the player's speed, like a real decoder:
+// press >= 2u = dash; idle g*u ends a letter; idle 5u = space (word=1; otherwise spaces are automatic). u0 = starting unit.
+const DIFF={easy:{u:125,g:4,word:0,labels:1,guide:1},medium:{u:100,g:2.4,word:0,labels:1,guide:0},hard:{u:75,g:2,word:1,labels:0,guide:0}};
+
+const I18N={
+'en-US':{title:'MORSE CODE',sub:'Learn Morse by following the map',lang:'Language',diff:'Difficulty',easy:'Easy',medium:'Medium',hard:'Hard',
+  easyD:'Slow timing, letters shown and the path to follow',mediumD:'Normal timing, letters shown, hint after a mistake',hardD:'Fast timing, no letters, pause longer for spaces',
+  mode:'Mode',fund:'Fundamentals',fundD:'Learn the letters, lesson by lesson',texts:'Texts',textsD:'Write words and sentences in Morse',free:'Free',freeD:'Key anything and see it decoded',
+  lesson:'Lesson',start:'START',menu:'Menu',next:'Next',done:'Well done!',time:'Time',errors:'Errors',acc:'Accuracy',expected:'expected',space:'space',
+  wordHint:'pause longer for a space',unlocked:'Next lesson unlocked!',
+  howto:'Tap = ·   Hold = −   (any key or mouse button) · keep keying: a short pause ends the letter, and the game adapts to your speed · Backspace = clear · Esc = menu',
+  mapHint:'● circle = SHORT click (dot) · ▬ bar = LONG hold (dash) · start at the antenna and follow the lines · yellow = still undecided',
+  short:'SHORT click',long:'LONG hold',pageAbc:'Letters A–Z',pageNum:'Numbers 0–9',pageSym:'Symbols ? ! @',titleNum:'NUMBERS',titleSym:'SYMBOLS'},
+'pt-BR':{title:'CÓDIGO MORSE',sub:'Aprenda Morse seguindo o mapa',lang:'Idioma',diff:'Dificuldade',easy:'Fácil',medium:'Médio',hard:'Difícil',
+  easyD:'Ritmo lento, letras visíveis e caminho a seguir',mediumD:'Ritmo normal, letras visíveis, dica após um erro',hardD:'Ritmo rápido, sem letras, pausa longa para espaço',
+  mode:'Modo',fund:'Fundamentos',fundD:'Aprenda as letras, lição por lição',texts:'Textos',textsD:'Escreva palavras e frases em Morse',free:'Livre',freeD:'Digite qualquer código e veja a tradução',
+  lesson:'Lição',start:'COMEÇAR',menu:'Menu',next:'Próximo',done:'Muito bem!',time:'Tempo',errors:'Erros',acc:'Precisão',expected:'esperado',space:'espaço',
+  wordHint:'faça uma pausa longa para o espaço',unlocked:'Próxima lição liberada!',
+  howto:'Toque = ·   Segure = −   (qualquer tecla ou botão do mouse) · digite sem parar: uma pausa curta fecha a letra e o jogo se adapta à sua velocidade · Backspace = apagar · Esc = menu',
+  mapHint:'● círculo = toque CURTO (ponto) · ▬ barra = segurar LONGO (traço) · comece na antena e siga as linhas · amarelo = ainda indefinido',
+  short:'toque CURTO',long:'segure LONGO',pageAbc:'Letras A–Z',pageNum:'Números 0–9',pageSym:'Símbolos ? ! @',titleNum:'NÚMEROS',titleSym:'SÍMBOLOS'},
+'es-ES':{title:'CÓDIGO MORSE',sub:'Aprende Morse siguiendo el mapa',lang:'Idioma',diff:'Dificultad',easy:'Fácil',medium:'Medio',hard:'Difícil',
+  easyD:'Ritmo lento, letras visibles y camino a seguir',mediumD:'Ritmo normal, letras visibles, pista tras un error',hardD:'Ritmo rápido, sin letras, pausa larga para el espacio',
+  mode:'Modo',fund:'Fundamentos',fundD:'Aprende las letras, lección a lección',texts:'Textos',textsD:'Escribe palabras y frases en Morse',free:'Libre',freeD:'Teclea cualquier código y mira la traducción',
+  lesson:'Lección',start:'EMPEZAR',menu:'Menú',next:'Siguiente',done:'¡Muy bien!',time:'Tiempo',errors:'Errores',acc:'Precisión',expected:'esperado',space:'espacio',
+  wordHint:'haz una pausa larga para el espacio',unlocked:'¡Siguiente lección desbloqueada!',
+  howto:'Toca = ·   Mantén = −   (cualquier tecla o botón del ratón) · teclea sin parar: una pausa corta cierra la letra y el juego se adapta a tu velocidad · Backspace = borrar · Esc = menú',
+  mapHint:'● círculo = toque CORTO (punto) · ▬ barra = mantener LARGO (raya) · empieza en la antena y sigue las líneas · amarillo = aún sin decidir',
+  short:'toque CORTO',long:'mantén LARGO',pageAbc:'Letras A–Z',pageNum:'Números 0–9',pageSym:'Símbolos ? ! @',titleNum:'NÚMEROS',titleSym:'SÍMBOLOS'}};
+
+const PHRASES={
+'en-US':{easy:['SOS','HI','YES','NO','HELLO','MORSE','CODE','RADIO','SIGNAL','TEST','123','SOS 911'],
+  medium:['HELLO WORLD','GOOD MORNING','SEE YOU SOON','CALL ME LATER','THE SIGNAL IS CLEAR','SEND HELP NOW','HELLO, WORLD!','ROOM 42, FLOOR 7'],
+  hard:['THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG','WHAT HATH GOD WROUGHT','PRACTICE MAKES PERFECT','ALL STATIONS STAND BY','KEEP CALM AND KEEP SENDING','MEET AT 10:30 PM, GATE 7!','EMAIL ME: JOE@MAIL.COM','IS 2+2=4? YES!']},
+'pt-BR':{easy:['SOS','OI','SIM','NÃO','OLÁ','SOL','MAR','CASA','RÁDIO','SINAL','123','SOS 190'],
+  medium:['BOM DIA','OLÁ MUNDO','ATÉ LOGO','TUDO BEM','O SINAL ESTÁ CLARO','ENVIE AJUDA AGORA','OLÁ, MUNDO!','SALA 42, ANDAR 7'],
+  hard:['A PRÁTICA LEVA À PERFEIÇÃO','TODAS AS ESTAÇÕES EM ESCUTA','QUEM NÃO ARRISCA NÃO PETISCA','DEVAGAR SE VAI AO LONGE','JANTE QUEIJO COM FIGOS E BEBA WHISKY','ENCONTRO ÀS 10:30, PORTÃO 7!','ESCREVA: ANA@EMAIL.COM','QUANTO É 2+2=4?']},
+'es-ES':{easy:['SOS','SÍ','NO','HOLA','SOL','MAR','CASA','RADIO','SEÑAL','CÓDIGO','123','SOS 112'],
+  medium:['BUENOS DÍAS','HOLA MUNDO','HASTA LUEGO','TODO BIEN','LA SEÑAL ES CLARA','ENVÍA AYUDA YA','¡HOLA, MUNDO!','SALA 42, PLANTA 7'],
+  hard:['LA PRÁCTICA HACE AL MAESTRO','TODAS LAS ESTACIONES A LA ESCUCHA','POCO A POCO SE VA LEJOS','EL VELOZ MURCIÉLAGO HINDÚ COMÍA FELIZ CARDILLO Y KIWI','QUEDAMOS A LAS 10:30, PUERTA 7!','ESCRIBE: ANA@CORREO.COM','¿SON LAS 10:30?']}};
+
+// the map has only A-Z: strip accents (Ã→A, Ç→C, Ñ→N) and punctuation
+const norm=s=>[...s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase()].filter(c=>c===' '||CODE[c]).join('').replace(/\s+/g,' ').trim();
+const fmt=s=>[...s].map(c=>c==='.'?'·':'−').join(' ');
+// hint for the character to key: symbols done, the next one highlighted and spelled out (short click / long hold)
+function tip(ch,live,T){
+  const k=CODE[ch],ok=k.startsWith(live)?live.length:0,nx=k[ok];
+  return `${esc(ch)} = ${[...k].map((s,i)=>`<span class="sy${i<ok?' dn':i===ok?' nx':''}">${s==='.'?'·':'−'}</span>`).join(' ')}`+(nx?` → <b class="nx">${nx==='.'?T.short:T.long}</b>`:'');
+}
+console.assert(new Set(Object.values(NODES).map(n=>n[0])).size===26&&Object.keys(NODES).every(c=>c.length===1||NODES[c.slice(0,-1)]),'map must be a full A-Z tree');
+console.assert(Object.keys(TABLE).length===Object.keys(CODE).length&&Object.keys(CODE).length===26+10+18,'codes must be unique');
+// phrases may only lose accents/¿¡; any other dropped character means it has no Morse code
+console.assert(Object.values(PHRASES).every(p=>Object.values(p).flat().every(s=>norm(s).length>=s.replace(/[¿¡]/g,'').length)),'phrase uses a character without code');
+
+const $=s=>document.querySelector(s);
+const store=(()=>{try{return localStorage}catch{return {}}})();
+const autoLang=()=>{const l=navigator.language||'';return l.startsWith('pt')?'pt-BR':l.startsWith('es')?'es-ES':'en-US'};
+const S={lang:I18N[store.morselLang]?store.morselLang:autoLang(),diff:DIFF[store.morselDiff]?store.morselDiff:'easy',mode:'fund',lesson:0,page:'abc',active:false,held:new Set(),cur:''};
+
+// ---- map ----
+const NS='http://www.w3.org/2000/svg',N={},E={};
+const mk=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e};
+for(const [code,[L,x,y,dx,dy]] of Object.entries(NODES)){
+  const [px,py]=code.length>1?NODES[code.slice(0,-1)].slice(1,3):ROOT;
+  E[code]=mk('line',{x1:px,y1:py,x2:x,y2:y,class:'edge'},$('#edges'));
+  const g=N[code]=mk('g',{class:'node'},$('#nodes'));
+  if(code.endsWith('.'))mk('circle',{cx:x,cy:y,r:10},g);
+  else{const v=px===x,w=v?14:30,h=v?30:14;mk('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:2},g)}
+  mk('text',{x:x+dx,y:y+dy,class:'lbl'},g).textContent=L;
+}
+// pages: the card from the photo (letters) + auto-laid-out trees for digits and symbols (dot = left, dash = right)
+const P={abc:{svg:$('#map'),N,E,ant:$('#ant')}},GX=34,GY=62;
+function extPage(chars){
+  const set=new Set(['']);
+  for(const c of chars){const k=CODE[c];for(let i=1;i<=k.length;i++)set.add(k.slice(0,i))}
+  let slot=0,deep=0;const pos={};
+  (function walk(c,d){ // leaves take consecutive slots, a parent sits over its children
+    const xs=['.','-'].map(s=>c+s).filter(k=>set.has(k)).map(k=>walk(k,d+1));
+    pos[c]=[xs.length?xs.reduce((a,b)=>a+b)/xs.length:slot++,d];deep=Math.max(deep,d);return pos[c][0];
+  })('',0);
+  const W=Math.max(slot-1,1)*GX+100,H=90+deep*GY+50,X=c=>50+pos[c][0]*GX,Y=c=>90+pos[c][1]*GY;
+  const svg=mk('svg',{viewBox:`0 0 ${W} ${H}`,class:'ext',role:'img','aria-label':chars},$('#maps'));
+  mk('rect',{class:'card',x:4,y:4,width:W-8,height:H-8,rx:26},svg);
+  mk('circle',{class:'hole',cx:W-30,cy:30,r:13},svg);
+  const ttl=mk('text',{class:'ttl',x:36,y:50},svg),eg=mk('g',{},svg),ng=mk('g',{},svg),N={},E={};
+  const ant=mk('path',{class:'ant',d:'M206 74H234L220 96ZM220 96V110M213 74L220 88L227 74',transform:`translate(${X('')-220} ${Y('')-110})`},svg);
+  for(const c in pos){
+    if(!c)continue;const p=c.slice(0,-1),ch=TABLE[c],x=X(c),y=Y(c);
+    E[c]=mk('line',{x1:X(p),y1:Y(p),x2:x,y2:y,class:'edge'},eg);
+    const g=N[c]=mk('g',{class:'node'},ng);
+    if(c.endsWith('.'))mk('circle',{cx:x,cy:y,r:ch?12:6},g);
+    else{const w=ch?28:16,h=ch?18:10;mk('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:3},g)}
+    if(ch)mk('text',{x,y,class:'lbl'},g).textContent=ch;
+  }
+  return {svg,N,E,ant,ttl};
+}
+P.num=extPage('1234567890');P.sym=extPage(".,?'!/()&:;=+-_\"$@");
+const PAGE_OF=c=>/[A-Z]/.test(c)?'abc':/[0-9]/.test(c)?'num':'sym';
+function pickPage(live){ // A-Z unless the target (or the code being keyed) doesn't fit the letters; a chip click pins a page
+  if(S.mode!=='free'){const next=S.target.slice(S.pos).trimStart()[0];return next?PAGE_OF(next):'abc'}
+  const base=S.pin||'abc';
+  return !live||live in P[base].N?base:Object.keys(P).find(k=>live in P[k].N)||base;
+}
+// tent = the last symbol is still undecided (a press that may yet grow into a dash): shown yellow
+function paint(live,guide,tent){
+  const {N,E}=P[S.page];
+  for(const c in N){
+    const t=tent&&c===live,on=!t&&live.startsWith(c),gd=!on&&!t&&!!guide&&guide.startsWith(c);
+    for(const [cls,v] of [['on',on],['tent',t],['guide',gd],['next',gd&&c.length===live.length+1&&guide.startsWith(live)]]){N[c].classList.toggle(cls,v);E[c].classList.toggle(cls,v)}
+  }
+}
+function flash(code,cls){const n=P[S.page].N[code];if(!n)return;n.classList.add(cls);setTimeout(()=>n.classList.remove(cls),400)}
+
+// ---- audio ----
+let ac,gain;
+function tone(on){
+  if(!ac){if(!on)return;ac=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator();gain=ac.createGain();gain.gain.value=0;o.frequency.value=620;o.connect(gain).connect(ac.destination);o.start()}
+  ac.resume();gain.gain.setTargetAtTime(on?.3:0,ac.currentTime,.006); // short ramp avoids clicks
+}
+function blip(f,d,type='sine',v=.15){
+  if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);
+}
+
+// ---- menu ----
+function renderMenu(){
+  const T=I18N[S.lang];document.documentElement.lang=S.lang;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);
+  $('#lessons').innerHTML=LESSONS.map((l,i)=>`<button data-lesson="${i}">${T.lesson} ${i+1} · ${esc(l.join(' '))}</button>`).join('');
+  for(const k of ['lang','diff','mode','lesson'])document.querySelectorAll(`[data-${k}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]==S[k]));
+  $('#diffD').textContent=T[S.diff+'D'];$('#modeD').textContent=T[S.mode+'D'];
+  $('#lessons').hidden=S.mode!=='fund';
+}
+$('#menu').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='start')return newRound();
+  for(const k of ['lang','diff','mode','lesson'])if(b.dataset[k]!=null)S[k]=k==='lesson'?+b.dataset[k]:b.dataset[k];
+  store.morselLang=S.lang;store.morselDiff=S.diff;renderMenu();
+};
+function toMenu(){
+  S.active=false;clearTimers();S.held.clear();S.cur='';tone(false);
+  $('#game').hidden=true;$('#menu').hidden=false;renderMenu();
+}
+
+// ---- game ----
+function newRound(){
+  S.D=DIFF[S.diff];if(S.uD!==S.diff){S.u=S.D.u;S.uD=S.diff;S.n=0}S.pos=0;S.cur='';S.errors=0;S.correct=0;S.t0=null;S.out='';S.tipOn=!!S.D.guide;S.orig='';S.target='';
+  if(S.mode==='fund'){const L=LESSONS[S.lesson];S.target=Array.from({length:10},()=>L[Math.random()*L.length|0]).join('')}
+  else if(S.mode==='texts'){
+    const list=PHRASES[S.lang][S.diff];let i;
+    do i=Math.random()*list.length|0;while(list.length>1&&i===S.last);
+    S.last=i;S.orig=list[i];S.target=norm(list[i]);
+  }
+  for(const p of Object.values(P))p.svg.classList.toggle('nolabels',!S.D.labels);
+  P.num.ttl.textContent=I18N[S.lang].titleNum;P.sym.ttl.textContent=I18N[S.lang].titleSym;
+  S.page='abc';S.pin=null;$('#pages').hidden=S.mode!=='free';
+  $('#menu').hidden=true;$('#game').hidden=false;$('#msg').textContent='';
+  document.activeElement?.blur();S.active=true;render();
+}
+function render(pending='',tent=false){
+  const T=I18N[S.lang],free=S.mode==='free',exp=S.target[S.pos],live=S.cur+pending;
+  S.page=pickPage(live);
+  for(const k in P){P[k].svg.style.display=k===S.page?'':'none'}
+  document.querySelectorAll('#pages button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.page===S.page));
+  $('#target').innerHTML=[...S.target].map((c,i)=>`<span class="${i<S.pos?'ok':i===S.pos?'cur':'todo'}">${c===' '?(i===S.pos?'␣':' '):esc(c)}</span>`).join('');
+  $('#orig').textContent=S.orig;
+  $('#tip').innerHTML=!free&&S.tipOn&&exp?(exp===' '?`␣ — ${T.wordHint}`:tip(exp,live,T)):'';
+  $('#code').textContent=fmt(live)||' ';
+  $('#code').classList.toggle('bad',!!live&&!Object.keys(TABLE).some(c=>c.startsWith(live)));
+  $('#out').textContent=S.out;
+  $('#mode').textContent=`${T[S.mode]}${S.mode==='fund'?' '+(S.lesson+1):''} · ${T[S.diff]}`;
+  $('#stat').textContent=(free?'':`${S.pos}/${S.target.length} · ${T.errors}: ${S.errors} · `)+`~${Math.round(1200/S.u)} WPM`;
+  for(const p of Object.values(P))p.ant.classList.toggle('on',S.held.size>0);
+  paint(live,S.D.guide&&exp&&exp!==' '?CODE[exp]:'',tent);
+}
+function commit(){
+  if(!S.cur)return;
+  const code=S.cur,L=TABLE[code]||'?',T=I18N[S.lang];S.cur='';
+  if(S.mode==='free')S.out=(S.out+L).slice(-40);
+  else{
+    const exp=S.target[S.pos];
+    if(L===exp){
+      S.pos++;S.correct++;S.tipOn=!!S.D.guide;blip(880,.08);flash(code,'hit');$('#msg').textContent='✓ '+L;
+      if(!S.D.word)while(S.target[S.pos]===' ')S.pos++;
+      if(S.pos>=S.target.length){render();return finish()}
+    }else{
+      S.errors++;blip(160,.25,'square',.08);flash(code,'miss');
+      if(S.diff==='medium')S.tipOn=true;
+      $('#msg').textContent=`✗ ${L} (${fmt(code)})`+(exp===' '?` — ${T.wordHint}`:S.diff==='hard'?'':` — ${T.expected}: ${exp}`);
+    }
+  }
+  render();
+}
+function wordGap(){
+  if(S.mode==='free'){if(S.out&&!S.out.endsWith(' '))S.out+=' '}
+  else if(S.target[S.pos]===' '){S.pos++;blip(660,.06);if(S.pos>=S.target.length){render();return finish()}}
+  render();
+}
+function finish(){
+  S.active=false;clearTimers();tone(false);
+  const T=I18N[S.lang],acc=Math.round(100*S.correct/(S.correct+S.errors)),secs=((performance.now()-S.t0)/1000).toFixed(1);
+  let extra='';
+  if(S.mode==='fund'&&acc>=90&&S.lesson<LESSONS.length-1){S.lesson++;extra='\n'+T.unlocked}
+  $('#resBody').textContent=`${T.time}: ${secs}s\n${T.errors}: ${S.errors}\n${T.acc}: ${acc}%${extra}`;
+  $('#res').showModal();
+}
+$('#next').onclick=()=>{$('#res').close();newRound()};
+$('#resMenu').onclick=()=>{$('#res').close();toMenu()};
+$('#res').addEventListener('cancel',()=>setTimeout(toMenu));
+$('#back').onclick=toMenu;
+$('#pages').onclick=e=>{const b=e.target.closest('button');if(b){b.blur();S.pin=b.dataset.page;render()}};
+
+// ---- keying: any key or mouse button; short = dot, long = dash ----
+function clearTimers(){clearTimeout(S.gapT);clearTimeout(S.wordT);clearTimeout(S.dashT)}
+function press(id){
+  if(!S.active||S.held.has(id))return;S.held.add(id);if(S.held.size>1)return;
+  clearTimers();tone(true);S.pressT=performance.now();S.t0??=S.pressT;
+  render('.',true);S.dashT=setTimeout(()=>render('-'),2*S.u); // yellow until the press is long enough to be a dash
+}
+function release(id){
+  if(!S.held.delete(id)||S.held.size)return;
+  tone(false);clearTimeout(S.dashT);if(!S.active)return;
+  const d=performance.now()-S.pressT,dash=d>=2*S.u;
+  const a=S.n++<6?.5:.25; // learn fast from the first symbols, then smooth
+  S.u=Math.min(300,Math.max(40,(1-a)*S.u+a*(dash?d/3:d))); // follow the sender's speed
+  S.cur+=dash?'-':'.';
+  // no longer code starts with this one: the letter is complete, no need to wait for the pause
+  const open=Object.keys(TABLE).some(c=>c.length>S.cur.length&&c.startsWith(S.cur));
+  if(open){render();S.gapT=setTimeout(commit,S.D.g*S.u)}else commit();
+  if(!S.active)return;
+  const word=S.mode==='free'?2*S.D.g*S.u:S.D.word?5*S.u:0;
+  if(word)S.wordT=setTimeout(wordGap,word);
+}
+addEventListener('keydown',e=>{
+  if(!S.active)return;
+  if(e.key==='Escape')return toMenu();
+  if(e.key==='Backspace'){ // wipe the code being keyed and, in free mode, the decoded text
+    e.preventDefault();clearTimers();S.cur='';if(S.mode==='free')S.out='';$('#msg').textContent='';return render();
+  }
+  if(e.key==='Tab'||e.ctrlKey||e.metaKey||e.altKey||/^F\d+$/.test(e.code))return; // keep focus navigation, browser shortcuts and F1-F12 (reload, devtools...)
+  e.preventDefault();if(!e.repeat)press('k'+(e.code||e.key));
+});
+addEventListener('keyup',e=>release('k'+(e.code||e.key)));
+addEventListener('pointerdown',e=>{if(!S.active||e.target.closest('button'))return;e.preventDefault();press('ptr')});
+addEventListener('pointerup',()=>release('ptr'));
+addEventListener('pointercancel',()=>release('ptr'));
+addEventListener('mousedown',e=>{if(S.active&&!e.target.closest('button'))e.preventDefault()}); // no middle-click autoscroll
+addEventListener('contextmenu',e=>{if(S.active)e.preventDefault()});
+addEventListener('blur',()=>{if(!S.held.size)return;S.held.clear();tone(false);clearTimeout(S.dashT);if(S.active)render()});
+
+renderMenu();
+</script>
+</body>
+</html>
