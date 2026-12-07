@@ -369,8 +369,8 @@ const NODES={
   '-':['T',180,110,0,-22],'--':['M',125,110,0,-22],'---':['O',70,110,0,-22],
   '..-':['U',310,165,-20,0],'..-.':['F',310,220,22,0],'...-':['V',360,165,20,0],
   '--.':['G',125,165,22,0],'--.-':['Q',70,165,0,22],'--..':['Z',125,220,22,0],
-  '-.':['N',180,280,20,-16],'-.-':['K',125,280,0,-20],'-.--':['Y',70,280,0,-20],'-.-.':['C',125,335,22,0],
-  '-..':['D',180,390,20,-16],'-..-':['X',125,390,-26,0],'-...':['B',180,445,-22,0],
+  '-.':['N',180,280,22,0],'-.-':['K',125,280,0,-20],'-.--':['Y',70,280,0,-20],'-.-.':['C',125,335,22,0],
+  '-..':['D',180,390,22,0],'-..-':['X',125,390,-26,0],'-...':['B',180,445,-22,0],
   '.-':['A',260,280,-20,0],'.-.':['R',310,280,0,22],'.-..':['L',360,280,22,0],
   '.--':['W',260,390,-20,0],'.--.':['P',310,390,22,0],'.---':['J',260,445,20,0]};
 const ROOT=[220,110];
@@ -600,7 +600,7 @@ function render(pending='',tent=false){
   for(const k in P){P[k].svg.style.display=k===S.page?'':'none'}
   document.querySelectorAll('#pages button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.page===S.page));
   $('#target').innerHTML=[...S.target].map((c,i)=>`<span class="${i<S.pos?'ok':i===S.pos?'cur':'todo'}">${c===' '?(i===S.pos?'␣':' '):esc(c)}</span>`).join('');
-  $('#target').hidden=$('#orig').hidden=free;
+  $('#target').parentElement.hidden=$('#tip').hidden=free; // free mode has no target text or hint
   $('#orig').textContent=S.orig;
   $('#tip').innerHTML=!free&&S.tipOn&&exp?(exp===' '?`␣ — ${T.wordHint}`:tip(exp,live,T)):'';
   $('#code').textContent=fmt(live)||' ';
