@@ -32,11 +32,12 @@ Sem instalação, sem build, sem dependências: é um único arquivo `index.html
 
 | | Duração inicial do ponto | A letra termina após | Ajuda na tela | Espaços |
 |---|---|---|---|---|
+| **Tutorial** | 200 ms | 6 durações de ponto em silêncio | Um passo a passo guiado de 7 etapas: tocar, segurar, misturar e, por fim, uma palavra. Cada etapa explica o que pressionar, com o caminho a seguir | Automáticos |
 | **Fácil** | 125 ms | 4 durações de ponto em silêncio | Letras, o código, o caminho a seguir e a indicação "toque curto / segurar longo" | Automáticos |
 | **Médio** | 100 ms | 2,4 | Letras; o código aparece após um erro | Automáticos |
 | **Difícil** | 75 ms | 2 | Sem letras no mapa | Você faz uma pausa de cerca de 5 durações de ponto |
 
-A duração do ponto se adapta à sua velocidade, então a tabela mostra apenas o ponto de partida.
+A duração do ponto se adapta à sua velocidade, então a tabela mostra apenas o ponto de partida. Quem chega pela primeira vez começa no **Tutorial**; ao terminá-lo, passa para o Fácil.
 
 ## Controles
 

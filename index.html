@@ -104,6 +104,7 @@ body.is-playing .nav{display:none}
 .field__label{margin:0 0 .45rem;font:600 .74rem/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}
 .seg button,.lessons button{border:1px solid var(--line);border-radius:.35rem;background:var(--bg);transition:border-color .2s,background .2s}
+.seg--4{grid-template-columns:repeat(auto-fit,minmax(5.2rem,1fr))}
 .seg button{min-height:44px;padding:.5rem .4rem;font-weight:600}
 .seg button:hover,.lessons button:hover{border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
 .seg button[aria-pressed=true],.lessons button[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--bg));box-shadow:inset 0 0 0 1px var(--accent)}
@@ -149,6 +150,7 @@ body.is-playing .nav{display:none}
 #target .cur{color:var(--text);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:3px;text-underline-offset:.35em}
 #target .todo{color:color-mix(in srgb,var(--muted) 70%,transparent)}
 #orig{min-height:1.3em;color:var(--muted);font-size:.9rem}
+#coach{margin:0;padding:.8rem 1rem;border:1px solid var(--accent);border-left-width:4px;border-radius:.4rem;background:color-mix(in srgb,var(--accent) 8%,var(--panel));line-height:1.5}
 #tip{display:flex;align-items:center;justify-content:center;gap:.3rem;min-height:3rem;padding:.4rem .8rem;border-radius:.4rem;font:.95rem var(--mono);text-align:center}
 #tip:not(:empty){border:1px solid var(--line);background:var(--art)}
 #tip .sy{opacity:.45}
@@ -278,10 +280,10 @@ dialog h2{margin:.3rem 0 1rem;font-size:1.7rem;letter-spacing:-.03em}
       <h2 data-t="setupTitle"></h2>
       <div class="field">
         <p class="field__label" data-t="diff"></p>
-        <div class="seg"><button type="button" data-diff="easy" data-t="easy"></button><button type="button" data-diff="medium" data-t="medium"></button><button type="button" data-diff="hard" data-t="hard"></button></div>
+        <div class="seg seg--4"><button type="button" data-diff="tutorial" data-t="tutorial"></button><button type="button" data-diff="easy" data-t="easy"></button><button type="button" data-diff="medium" data-t="medium"></button><button type="button" data-diff="hard" data-t="hard"></button></div>
         <p class="hint" id="diffD"></p>
       </div>
-      <div class="field">
+      <div class="field" id="modeField">
         <p class="field__label" data-t="mode"></p>
         <div class="seg"><button type="button" data-mode="fund" data-t="fund"></button><button type="button" data-mode="texts" data-t="texts"></button><button type="button" data-mode="free" data-t="free"></button></div>
         <p class="hint" id="modeD"></p>
@@ -319,6 +321,7 @@ dialog h2{margin:.3rem 0 1rem;font-size:1.7rem;letter-spacing:-.03em}
   </div>
   <div class="game__grid">
     <div class="panel console">
+      <p id="coach" hidden></p>
       <div><div id="target"></div><div id="orig"></div></div>
       <div id="tip"></div>
       <div class="readout"><div id="code"></div><div id="msg" aria-live="polite"></div></div>
@@ -390,13 +393,16 @@ function setLang(l){
   // lessons: letters by code length (1 symbol, 2, 3, 4+), then digits, then punctuation
   LESSONS=[1,2,3,4].map(n=>Object.keys(al).filter(c=>Math.min(al[c].length,4)===n)).concat(['12345','67890',".,?'!/()",'&:;=+-_"$@'].map(s=>[...s]));
 }
+// tutorial steps: one new idea each, with the letters of the current alphabet
+const tutSteps=()=>TUT[LANG===RU?1:0];
+const TUT=[[...'ETIMAN','TEAM'],[...'ЕТИМАН','ТЕМА']];
 const esc=s=>s.replace(/[&<>]/g,c=>'&#'+c.charCodeAt(0)+';');
 // Timing is relative to a dot unit u (ms) that adapts to the player's speed, like a real decoder:
 // press >= 2u = dash; idle g*u ends a letter; idle 5u = space (word=1; otherwise spaces are automatic). u0 = starting unit.
-const DIFF={easy:{u:125,g:4,word:0,labels:1,guide:1},medium:{u:100,g:2.4,word:0,labels:1,guide:0},hard:{u:75,g:2,word:1,labels:0,guide:0}};
+const DIFF={tutorial:{u:200,g:6,word:0,labels:1,guide:1},easy:{u:125,g:4,word:0,labels:1,guide:1},medium:{u:100,g:2.4,word:0,labels:1,guide:0},hard:{u:75,g:2,word:1,labels:0,guide:0}};
 
 const I18N={
-'en-US':{docTitle:'Morse · Learn Morse code by keying it',navPlay:'Play',navHow:'How it works',navRef:'Chart',skip:'Skip to content',langLabel:'Language',themeToggle:'Switch light/dark theme',
+'en-US':{tutorial:'Tutorial',tutorialD:'Step by step: learn to tap, hold and read the map',tutStep:'Step',tutDone:'Tutorial complete! Now try the Easy difficulty.',tut1:'Welcome! Press any key (or click) once, quickly: a short press is a dot (·). Then wait a moment — the letter ends by itself. Try the letter E.',tut2:'Now hold the key down. A long press is a dash (−). You hear a tone while you hold, and the map stays yellow until the dash is settled. Hold until the key pad shows −, for the letter T, then let go.',tut3:'A letter can have several symbols. For I, press short twice in a row, then wait.',tut4:'Two long holds make M. Hold, let go, hold again, then wait.',tut5:'You can mix them. A is a short press, then a long one.',tut6:'N is the opposite: long, then short. Tip: Backspace clears what you were keying if you slip up.',tut7:'Now a word! Key the letters one after another without stopping — each letter ends by itself when you pause. Esc returns to the menu.',docTitle:'Morse · Learn Morse code by keying it',navPlay:'Play',navHow:'How it works',navRef:'Chart',skip:'Skip to content',langLabel:'Language',themeToggle:'Switch light/dark theme',
   heroA:'Learn Morse',heroB:'by keying it.',heroSub:'A browser game that teaches Morse code with a live map. Tap for a dot, hold for a dash, and watch the code tree light up as you go.',
   chipAny:'Any key or mouse button',chipAuto:'Auto letter detection',chipChars:'A–Z · 0–9 · ? ! @',
   setupEyebrow:'Practice',setupTitle:'Set up your session',diff:'Difficulty',easy:'Easy',medium:'Medium',hard:'Hard',
@@ -412,7 +418,7 @@ const I18N={
   keyHint:'Press any key, click or tap',lgDot:'Short click = dot',lgDash:'Long hold = dash',lgTent:'Undecided',lgOn:'Settled',
   howto:'Backspace clears · Esc returns to the menu',footer:'Tap. Hold. Learn.',source:'Source code',
   short:'SHORT click',long:'LONG hold',pageAbc:'Letters A–Z',pageCyr:'Letters А–Я',pageNum:'Numbers 0–9',pageSym:'Symbols ? ! @',titleNum:'NUMBERS',titleSym:'SYMBOLS'},
-'pt-BR':{docTitle:'Morse · Aprenda código Morse digitando',navPlay:'Praticar',navHow:'Como funciona',navRef:'Tabela',skip:'Pular para o conteúdo',langLabel:'Idioma',themeToggle:'Alternar tema claro/escuro',
+'pt-BR':{tutorial:'Tutorial',tutorialD:'Passo a passo: aprenda a tocar, segurar e ler o mapa',tutStep:'Passo',tutDone:'Tutorial concluído! Agora experimente a dificuldade Fácil.',tut1:'Bem-vindo! Pressione qualquer tecla (ou clique) uma vez, rapidinho: um toque curto é um ponto (·). Depois espere um instante — a letra termina sozinha. Tente a letra E.',tut2:'Agora segure a tecla. Um toque longo é um traço (−). Você ouve um tom enquanto segura, e o mapa fica amarelo até o traço ser definido. Segure até o botão mostrar −, para a letra T, e então solte.',tut3:'Uma letra pode ter vários símbolos. Para o I, dê dois toques curtos seguidos e espere.',tut4:'Dois toques longos formam o M. Segure, solte, segure de novo e espere.',tut5:'Dá para misturar. O A é um toque curto e depois um longo.',tut6:'O N é o contrário: longo e depois curto. Dica: Backspace apaga o que você estava digitando se errar.',tut7:'Agora uma palavra! Digite as letras uma depois da outra, sem parar — cada letra termina sozinha quando você faz uma pausa. Esc volta ao menu.',docTitle:'Morse · Aprenda código Morse digitando',navPlay:'Praticar',navHow:'Como funciona',navRef:'Tabela',skip:'Pular para o conteúdo',langLabel:'Idioma',themeToggle:'Alternar tema claro/escuro',
   heroA:'Aprenda Morse',heroB:'digitando de verdade.',heroSub:'Um jogo no navegador que ensina código Morse com um mapa ao vivo. Toque para um ponto, segure para um traço e veja a árvore do código se acender enquanto você digita.',
   chipAny:'Qualquer tecla ou botão do mouse',chipAuto:'Fim de letra automático',chipChars:'A–Z · 0–9 · ? ! @',
   setupEyebrow:'Prática',setupTitle:'Configure sua sessão',diff:'Dificuldade',easy:'Fácil',medium:'Médio',hard:'Difícil',
@@ -428,7 +434,7 @@ const I18N={
   keyHint:'Pressione qualquer tecla, clique ou toque',lgDot:'Toque curto = ponto',lgDash:'Segurar = traço',lgTent:'Indefinido',lgOn:'Definido',
   howto:'Backspace apaga · Esc volta ao menu',footer:'Toque. Segure. Aprenda.',source:'Código-fonte',
   short:'toque CURTO',long:'segure LONGO',pageAbc:'Letras A–Z',pageCyr:'Letras А–Я',pageNum:'Números 0–9',pageSym:'Símbolos ? ! @',titleNum:'NÚMEROS',titleSym:'SÍMBOLOS'},
-'es-ES':{docTitle:'Morse · Aprende código Morse tecleando',navPlay:'Practicar',navHow:'Cómo funciona',navRef:'Tabla',skip:'Saltar al contenido',langLabel:'Idioma',themeToggle:'Cambiar tema claro/oscuro',
+'es-ES':{tutorial:'Tutorial',tutorialD:'Paso a paso: aprende a pulsar, mantener y leer el mapa',tutStep:'Paso',tutDone:'¡Tutorial completado! Ahora prueba la dificultad Fácil.',tut1:'¡Bienvenido! Pulsa cualquier tecla (o haz clic) una vez, rápido: una pulsación corta es un punto (·). Luego espera un momento: la letra termina sola. Prueba con la letra E.',tut2:'Ahora mantén la tecla pulsada. Una pulsación larga es una raya (−). Oyes un tono mientras la mantienes y el mapa se queda amarillo hasta que la raya se define. Mantén hasta que el botón muestre −, para la letra T, y suelta.',tut3:'Una letra puede tener varios símbolos. Para la I, haz dos pulsaciones cortas seguidas y espera.',tut4:'Dos pulsaciones largas forman la M. Mantén, suelta, mantén otra vez y espera.',tut5:'Se pueden mezclar. La A es una pulsación corta y luego una larga.',tut6:'La N es lo contrario: larga y luego corta. Consejo: Backspace borra lo que estabas tecleando si te equivocas.',tut7:'¡Ahora una palabra! Teclea las letras una tras otra, sin parar: cada letra termina sola cuando haces una pausa. Esc vuelve al menú.',docTitle:'Morse · Aprende código Morse tecleando',navPlay:'Practicar',navHow:'Cómo funciona',navRef:'Tabla',skip:'Saltar al contenido',langLabel:'Idioma',themeToggle:'Cambiar tema claro/oscuro',
   heroA:'Aprende Morse',heroB:'tecleándolo de verdad.',heroSub:'Un juego para el navegador que enseña código Morse con un mapa en vivo. Toca para un punto, mantén para una raya y mira cómo se ilumina el árbol del código mientras tecleas.',
   chipAny:'Cualquier tecla o botón del ratón',chipAuto:'Final de letra automático',chipChars:'A–Z · 0–9 · ? ! @',
   setupEyebrow:'Práctica',setupTitle:'Configura tu sesión',diff:'Dificultad',easy:'Fácil',medium:'Medio',hard:'Difícil',
@@ -444,7 +450,7 @@ const I18N={
   keyHint:'Pulsa cualquier tecla, haz clic o toca',lgDot:'Toque corto = punto',lgDash:'Mantener = raya',lgTent:'Sin decidir',lgOn:'Definido',
   howto:'Backspace borra · Esc vuelve al menú',footer:'Toca. Mantén. Aprende.',source:'Código fuente',
   short:'toque CORTO',long:'mantén LARGO',pageAbc:'Letras A–Z',pageCyr:'Letras А–Я',pageNum:'Números 0–9',pageSym:'Símbolos ? ! @',titleNum:'NÚMEROS',titleSym:'SÍMBOLOS'},
-'ru-RU':{docTitle:'Морзе · Учи азбуку Морзе, набирая её',navPlay:'Практика',navHow:'Как это работает',navRef:'Таблица',skip:'Перейти к содержимому',langLabel:'Язык',themeToggle:'Переключить светлую/тёмную тему',
+'ru-RU':{tutorial:'Обучение',tutorialD:'Шаг за шагом: учимся нажимать, удерживать и читать карту',tutStep:'Шаг',tutDone:'Обучение пройдено! Теперь попробуй сложность «Легко».',tut1:'Добро пожаловать! Нажми любую клавишу (или кликни) один раз, быстро: короткое нажатие — это точка (·). Потом чуть подожди — буква закончится сама. Попробуй букву Е.',tut2:'Теперь удерживай клавишу. Долгое нажатие — это тире (−). Пока держишь, звучит тон, а карта горит жёлтым, пока тире не определилось. Держи, пока кнопка не покажет −, для буквы Т, и отпусти.',tut3:'В букве может быть несколько знаков. Для И нажми коротко два раза подряд и подожди.',tut4:'Два долгих нажатия дают М. Удержи, отпусти, удержи ещё раз и подожди.',tut5:'Знаки можно смешивать. А — это короткое нажатие, потом долгое.',tut6:'Н — наоборот: долгое, потом короткое. Совет: Backspace стирает то, что ты набирал, если ошибся.',tut7:'Теперь слово! Набирай буквы одну за другой без остановки — каждая буква заканчивается сама, когда ты делаешь паузу. Esc — в меню.',docTitle:'Морзе · Учи азбуку Морзе, набирая её',navPlay:'Практика',navHow:'Как это работает',navRef:'Таблица',skip:'Перейти к содержимому',langLabel:'Язык',themeToggle:'Переключить светлую/тёмную тему',
   heroA:'Учи азбуку Морзе,',heroB:'набирая её сам.',heroSub:'Игра в браузере, которая учит азбуке Морзе с живой картой. Коротко нажми — точка, удерживай — тире, и смотри, как загорается дерево кода.',
   chipAny:'Любая клавиша или кнопка мыши',chipAuto:'Авто-конец буквы',chipChars:'А–Я · 0–9 · ? ! @',
   setupEyebrow:'Практика',setupTitle:'Настрой сессию',diff:'Сложность',easy:'Легко',medium:'Средне',hard:'Сложно',
@@ -495,7 +501,7 @@ console.assert(Object.keys(I18N['en-US']).every(k=>Object.values(I18N).every(t=>
 const $=s=>document.querySelector(s);
 const store=(()=>{try{return localStorage}catch{return {}}})();
 const autoLang=()=>{const l=navigator.language||'';return l.startsWith('pt')?'pt-BR':l.startsWith('es')?'es-ES':l.startsWith('ru')?RU:'en-US'};
-const S={lang:I18N[store.morseLang]?store.morseLang:autoLang(),diff:DIFF[store.morseDiff]?store.morseDiff:'easy',mode:'fund',lesson:0,page:'abc',active:false,held:new Set(),cur:''};
+const S={lang:I18N[store.morseLang]?store.morseLang:autoLang(),diff:DIFF[store.morseDiff]?store.morseDiff:'tutorial',mode:'fund',lesson:0,page:'abc',active:false,held:new Set(),cur:''};
 setLang(S.lang);
 
 // ---- map ----
@@ -602,7 +608,8 @@ function renderMenu(){
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-selected',b.dataset.lang===S.lang));
   $('#lang-code').textContent=S.lang.slice(0,2).toUpperCase();
   $('#diffD').textContent=T[S.diff+'D'];$('#modeD').textContent=T[S.mode+'D'];
-  $('#lessonField').hidden=S.mode!=='fund';
+  $('#modeField').hidden=S.diff==='tutorial';
+  $('#lessonField').hidden=S.diff==='tutorial'||S.mode!=='fund';
 }
 $('#setup').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -617,8 +624,9 @@ function toMenu(){
 
 // ---- game ----
 function newRound(){
-  S.D=DIFF[S.diff];if(S.uD!==S.diff){S.u=S.D.u;S.uD=S.diff;S.n=0}S.pos=0;S.cur='';S.errors=0;S.correct=0;S.t0=null;S.out='';S.tipOn=!!S.D.guide;S.orig='';S.target='';
-  if(S.mode==='fund'){const L=LESSONS[S.lesson];S.target=Array.from({length:10},()=>L[Math.random()*L.length|0]).join('')}
+  S.D=DIFF[S.diff];S.tut=S.diff==='tutorial';S.step=0;if(S.tut)S.mode='fund';if(S.uD!==S.diff){S.u=S.D.u;S.uD=S.diff;S.n=0}S.pos=0;S.cur='';S.errors=0;S.correct=0;S.t0=null;S.out='';S.tipOn=!!S.D.guide;S.orig='';S.target='';
+  if(S.tut)S.target=tutSteps()[0];
+  else if(S.mode==='fund'){const L=LESSONS[S.lesson];S.target=Array.from({length:10},()=>L[Math.random()*L.length|0]).join('')}
   else if(S.mode==='texts'){
     const list=PHRASES[S.lang][S.diff];let i;
     do i=Math.random()*list.length|0;while(list.length>1&&i===S.last);
@@ -637,14 +645,15 @@ function render(pending='',tent=false){
   document.querySelectorAll('#pages button').forEach(b=>{b.hidden=!PAGES().includes(b.dataset.page);b.setAttribute('aria-pressed',b.dataset.page===S.page)});
   $('#target').innerHTML=[...S.target].map((c,i)=>`<span class="${i<S.pos?'ok':i===S.pos?'cur':'todo'}">${c===' '?(i===S.pos?'␣':' '):esc(c)}</span>`).join('');
   $('#target').parentElement.hidden=$('#tip').hidden=free; // free mode has no target text or hint
+  $('#coach').hidden=!S.tut;$('#coach').textContent=S.tut?T['tut'+(S.step+1)]:'';
   $('#orig').textContent=S.orig;
   $('#tip').innerHTML=!free&&S.tipOn&&exp?(exp===' '?`␣ — ${T.wordHint}`:tip(exp,live,T)):'';
   $('#code').textContent=fmt(live)||' ';
   $('#code').classList.toggle('bad',!!live&&!Object.keys(TABLE).some(c=>c.startsWith(live)));
   $('#out').hidden=!free;$('#out').textContent=S.out||' ';
-  $('#mode').textContent=`${T[S.mode]}${S.mode==='fund'?' '+(S.lesson+1):''} · ${T[S.diff]}`;
+  $('#mode').textContent=S.tut?T.tutorial:`${T[S.mode]}${S.mode==='fund'?' '+(S.lesson+1):''} · ${T[S.diff]}`;
   $('#sProg').hidden=$('#sErr').hidden=free;
-  $('#sProg').textContent=`${S.pos}/${S.target.length}`;$('#sErr').textContent=`${T.errors} ${S.errors}`;$('#sWpm').textContent=`~${Math.round(1200/S.u)} WPM`;
+  $('#sProg').textContent=S.tut?`${T.tutStep} ${S.step+1}/${tutSteps().length}`:`${S.pos}/${S.target.length}`;$('#sErr').textContent=`${T.errors} ${S.errors}`;$('#sWpm').textContent=`~${Math.round(1200/S.u)} WPM`;
   const held=S.held.size>0,dashNow=held&&(pending==='-'||performance.now()-S.pressT>=2*S.u);
   $('#key').classList.toggle('down',held);$('#key').classList.toggle('dash',dashNow);
   $('#keyGlyph').textContent=held?(dashNow?'−':'·'):'· −';
@@ -661,7 +670,7 @@ function commit(){
     if(L===exp){
       S.pos++;S.correct++;S.tipOn=!!S.D.guide;blip(880,.08);flash(code,'hit');say('✓ '+L,'ok');
       if(!S.D.word)while(S.target[S.pos]===' ')S.pos++;
-      if(S.pos>=S.target.length){render();return finish()}
+      if(S.pos>=S.target.length)return done()
     }else{
       S.errors++;blip(160,.25,'square',.08);flash(code,'miss');
       if(S.diff==='medium')S.tipOn=true;
@@ -670,18 +679,24 @@ function commit(){
   }
   render();
 }
+function done(){ // a target is complete: the tutorial moves to its next step, anything else is over
+  if(S.tut&&S.step<tutSteps().length-1){S.step++;S.pos=0;S.target=tutSteps()[S.step];S.tipOn=true}
+  else return render(),finish();
+  render();
+}
 function wordGap(){
   if(S.mode==='free'){if(S.out&&!S.out.endsWith(' '))S.out+=' '}
-  else if(S.target[S.pos]===' '){S.pos++;blip(660,.06);if(S.pos>=S.target.length){render();return finish()}}
+  else if(S.target[S.pos]===' '){S.pos++;blip(660,.06);if(S.pos>=S.target.length)return done()}
   render();
 }
 function finish(){
   S.active=false;clearTimers();tone(false);
   const T=I18N[S.lang],acc=Math.round(100*S.correct/(S.correct+S.errors)),secs=((performance.now()-S.t0)/1000).toFixed(1);
   let unlocked=false;
-  if(S.mode==='fund'&&acc>=90&&S.lesson<LESSONS.length-1){S.lesson++;unlocked=true}
+  if(S.tut){S.diff='easy';store.morseDiff='easy'}
+  else if(S.mode==='fund'&&acc>=90&&S.lesson<LESSONS.length-1){S.lesson++;unlocked=true}
   $('#resBody').innerHTML=[[T.time,secs+'s'],[T.errors,S.errors],[T.acc,acc+'%']].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
-  $('#resNote').textContent=unlocked?T.unlocked:'';
+  $('#resNote').textContent=S.tut?T.tutDone:unlocked?T.unlocked:'';
   $('#res').showModal();
 }
 $('#next').onclick=()=>{$('#res').close();newRound()};

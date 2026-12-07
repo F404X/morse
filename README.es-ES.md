@@ -32,11 +32,12 @@ Sin instalación, sin compilación, sin dependencias: es un único archivo `inde
 
 | | Duración inicial del punto | La letra termina tras | Ayuda en pantalla | Espacios |
 |---|---|---|---|---|
+| **Tutorial** | 200 ms | 6 duraciones de punto en silencio | Un recorrido guiado de 7 pasos: pulsar, mantener, mezclar y, al final, una palabra. Cada paso explica qué pulsar, con el camino a seguir | Automáticos |
 | **Fácil** | 125 ms | 4 duraciones de punto en silencio | Letras, el código, el camino a seguir y la indicación «toque corto / mantén largo» | Automáticos |
 | **Medio** | 100 ms | 2,4 | Letras; el código aparece tras un error | Automáticos |
 | **Difícil** | 75 ms | 2 | Sin letras en el mapa | Haces una pausa de unas 5 duraciones de punto |
 
-La duración del punto se adapta a lo rápido que tecleas, así que la tabla solo muestra el punto de partida.
+La duración del punto se adapta a lo rápido que tecleas, así que la tabla solo muestra el punto de partida. Quien llega por primera vez empieza en el **Tutorial**; al terminarlo pasa a Fácil.
 
 ## Controles
 

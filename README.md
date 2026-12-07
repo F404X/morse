@@ -32,11 +32,12 @@ No install, no build, no dependencies: it is a single `index.html`.
 
 | | Starting dot length | Letter ends after | Help on screen | Spaces |
 |---|---|---|---|---|
+| **Tutorial** | 200 ms | 6 dot lengths of silence | A guided 7-step walkthrough: tap, hold, mix, then a word. Each step explains what to press, with the path to follow | Automatic |
 | **Easy** | 125 ms | 4 dot lengths of silence | Letters, the code, the path to follow, and a "short click / long hold" cue | Automatic |
 | **Medium** | 100 ms | 2.4 | Letters; the code appears after a mistake | Automatic |
 | **Hard** | 75 ms | 2 | No letters on the map | You pause for about 5 dot lengths |
 
-The dot length adapts to how fast you key, so the table only gives the starting point.
+The dot length adapts to how fast you key, so the table only gives the starting point. First-time visitors start in the **Tutorial**; finishing it moves you on to Easy.
 
 ## Controls
 
