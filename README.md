@@ -16,7 +16,9 @@ No install, no build, no dependencies: it is a single `index.html`.
 - **A map that follows you.** The main screen is the keychain card: circles are dots, bars are dashes. The path you key lights up from the antenna. Yellow means the last symbol is still undecided (the press may yet grow into a dash); green means it is settled.
 - **Continuous typing.** The end of a letter is detected automatically, like a real decoder. The game measures your speed (shown as WPM) and adapts to it, so you can key whole words without waiting.
 - **Beyond A–Z.** Digits `0–9` and punctuation (`. , ? ' ! / ( ) & : ; = + - _ " $ @`) have their own map pages. A–Z is always the default; the game only switches pages when the next character is not a letter.
-- **Three languages.** English (en-US), Portuguese (pt-BR) and Spanish (es-ES), for the interface and the practice texts. The language is picked from your browser and remembered.
+- **Three languages.** English (en-US), Portuguese (pt-BR) and Spanish (es-ES), for the interface and the practice texts. The language is picked from your browser, remembered, and can be changed from the menu in the header.
+- **Light and dark themes.** Yellow and black by default, with a light theme one click away in the header. Your choice is remembered.
+- **A reference chart.** The home page lists the Morse code of every character the game teaches.
 
 ## Modes
 

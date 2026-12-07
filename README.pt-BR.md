@@ -16,7 +16,9 @@ Sem instalação, sem build, sem dependências: é um único arquivo `index.html
 - **Um mapa que acompanha você.** A tela principal é o cartão do chaveiro: círculos são pontos, barras são traços. O caminho que você digita se acende a partir da antena. Amarelo significa que o último símbolo ainda não foi decidido (o toque ainda pode virar traço); verde significa que ele está definido.
 - **Digitação contínua.** O fim de cada letra é detectado automaticamente, como num decodificador de verdade. O jogo mede a sua velocidade (exibida em WPM) e se adapta a ela, então você pode digitar palavras inteiras sem esperar.
 - **Além do A–Z.** Números `0–9` e pontuação (`. , ? ' ! / ( ) & : ; = + - _ " $ @`) têm páginas próprias no mapa. O A–Z é sempre o padrão; o jogo só troca de página quando o próximo caractere não é uma letra.
-- **Três idiomas.** Inglês (en-US), português (pt-BR) e espanhol (es-ES), na interface e nos textos de prática. O idioma é escolhido pelo seu navegador e lembrado.
+- **Três idiomas.** Inglês (en-US), português (pt-BR) e espanhol (es-ES), na interface e nos textos de prática. O idioma é escolhido pelo seu navegador, lembrado e pode ser trocado no menu do cabeçalho.
+- **Temas claro e escuro.** Amarelo e preto por padrão, com um tema claro a um clique no cabeçalho. Sua escolha é lembrada.
+- **Uma tabela de referência.** A página inicial lista o código Morse de todos os caracteres que o jogo ensina.
 
 ## Modos
 
