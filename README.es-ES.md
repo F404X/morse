@@ -16,7 +16,7 @@ Sin instalación, sin compilación, sin dependencias: es un único archivo `inde
 - **Un mapa que te sigue.** La pantalla principal es la tarjeta del llavero: los círculos son puntos y las barras son rayas. El camino que tecleas se ilumina desde la antena. Amarillo significa que el último símbolo aún no está decidido (la pulsación todavía puede convertirse en raya); verde significa que ya está definido.
 - **Tecleo continuo.** El final de cada letra se detecta automáticamente, como en un decodificador real. El juego mide tu velocidad (se muestra en WPM) y se adapta a ella, así que puedes teclear palabras enteras sin esperar.
 - **Más allá de la A–Z.** Los números `0–9` y la puntuación (`. , ? ' ! / ( ) & : ; = + - _ " $ @`) tienen sus propias páginas en el mapa. La A–Z es siempre la predeterminada; el juego solo cambia de página cuando el siguiente carácter no es una letra.
-- **Tres idiomas.** Inglés (en-US), portugués (pt-BR) y español (es-ES), tanto en la interfaz como en los textos de práctica. El idioma se elige según tu navegador, se recuerda y se puede cambiar desde el menú de la cabecera.
+- **Cuatro idiomas.** Inglés (en-US), portugués (pt-BR), español (es-ES) y ruso (ru-RU), tanto en la interfaz como en los textos de práctica. El ruso usa el alfabeto cirílico y tiene su propia página А–Я en el mapa, con `Ё` tecleada como `Е` y `Ъ` como `Ь`. El idioma se elige según tu navegador, se recuerda y se puede cambiar desde el menú de la cabecera.
 - **Temas claro y oscuro.** Amarillo y negro por defecto, con un tema claro a un clic en la cabecera. Tu elección se recuerda.
 - **Una tabla de referencia.** La página de inicio lista el código Morse de todos los caracteres que enseña el juego.
 
@@ -59,7 +59,7 @@ y visita <http://localhost:8000>.
 
 ## Notas
 
-- El mapa cubre las 26 letras, los 10 números y los 18 signos de puntuación indicados arriba; los demás caracteres se ignoran en los textos de práctica.
+- El mapa cubre las 26 letras (31 en ruso), los 10 números y los 18 signos de puntuación indicados arriba; los demás caracteres se ignoran en los textos de práctica.
 - El sonido usa la Web Audio API y empieza tras tu primera tecla o clic, como exigen los navegadores.
 
 ## Licencia

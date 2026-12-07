@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1018">
-<meta name="description" content="Learn Morse code by keying it yourself: tap for a dot, hold for a dash and follow a live map of the code tree. Free, in English, Portuguese and Spanish.">
+<meta name="description" content="Learn Morse code by keying it yourself: tap for a dot, hold for a dash and follow a live map of the code tree. Free, in English, Portuguese, Spanish and Russian.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Morse · Learn Morse code by keying it">
-<meta property="og:description" content="Tap for a dot, hold for a dash and watch the code tree light up. Letters, numbers and symbols in English, Portuguese and Spanish.">
+<meta property="og:description" content="Tap for a dot, hold for a dash and watch the code tree light up. Letters, numbers and symbols in English, Portuguese, Spanish and Russian.">
 <meta name="twitter:card" content="summary">
 <title>Morse · Learn Morse code by keying it</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1018'/%3E%3Ccircle cx='17' cy='32' r='6' fill='%23f6ca47'/%3E%3Crect x='28' y='26' width='22' height='12' rx='3' fill='%23f6ca47'/%3E%3C/svg%3E">
@@ -252,6 +252,7 @@ dialog h2{margin:.3rem 0 1rem;font-size:1.7rem;letter-spacing:-.03em}
           <li><button type="button" role="option" data-lang="en-US"><b>EN</b>English</button></li>
           <li><button type="button" role="option" data-lang="pt-BR"><b>PT</b>Português</button></li>
           <li><button type="button" role="option" data-lang="es-ES"><b>ES</b>Español</button></li>
+          <li><button type="button" role="option" data-lang="ru-RU"><b>RU</b>Русский</button></li>
         </ul>
       </div>
       <button class="icon-btn" id="theme-btn" type="button" data-ta="themeToggle">
@@ -326,7 +327,7 @@ dialog h2{margin:.3rem 0 1rem;font-size:1.7rem;letter-spacing:-.03em}
       <p class="howto" data-t="howto"></p>
     </div>
     <div class="panel map-card">
-      <div class="seg" id="pages" hidden><button type="button" data-page="abc" data-t="pageAbc"></button><button type="button" data-page="num" data-t="pageNum"></button><button type="button" data-page="sym" data-t="pageSym"></button></div>
+      <div class="seg" id="pages" hidden><button type="button" data-page="cyr" data-t="pageCyr"></button><button type="button" data-page="abc" data-t="pageAbc"></button><button type="button" data-page="num" data-t="pageNum"></button><button type="button" data-page="sym" data-t="pageSym"></button></div>
       <div id="maps">
         <svg id="map" viewBox="0 0 460 490" role="img" aria-label="Morse code tree">
           <rect class="card" x="4" y="4" width="452" height="482" rx="26"/>
@@ -377,11 +378,18 @@ const ROOT=[220,110];
 const EXT={1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.',0:'-----',
   '.':'.-.-.-',',':'--..--','?':'..--..',"'":'.----.','!':'-.-.--','/':'-..-.','(':'-.--.',')':'-.--.-','&':'.-...',':':'---...',';':'-.-.-.',
   '=':'-...-','+':'.-.-.','-':'-....-','_':'..--.-','"':'.-..-.','$':'...-..-','@':'.--.-.'};
-const CODE={...Object.fromEntries(Object.entries(NODES).map(([c,n])=>[n[0],c])),...EXT};
-const TABLE=Object.fromEntries(Object.entries(CODE).map(([c,k])=>[k,c])); // code -> character
-// lessons: letters by tree depth (1 symbol, 2 symbols, ...), then digits, then punctuation
-const LESSONS=[1,2,3,4].map(n=>Object.keys(NODES).filter(c=>c.length===n).map(c=>NODES[c][0]))
-  .concat(['12345','67890',".,?'!/()",'&:;=+-_"$@'].map(s=>[...s]));
+const CYR={А:'.-',Б:'-...',В:'.--',Г:'--.',Д:'-..',Е:'.',Ж:'...-',З:'--..',И:'..',Й:'.---',К:'-.-',Л:'.-..',М:'--',Н:'-.',О:'---',П:'.--.',Р:'.-.',С:'...',Т:'-',У:'..-',Ф:'..-.',Х:'....',Ц:'-.-.',Ч:'---.',Ш:'----',Щ:'--.-',Ы:'-.--',Ь:'-..-',Э:'..-..',Ю:'..--',Я:'.-.-'}; // Ё is keyed as Е, Ъ as Ь
+const LAT=Object.fromEntries(Object.entries(NODES).map(([c,n])=>[n[0],c]));
+const ALL={...LAT,...CYR,...EXT}; // character -> code; no character belongs to two alphabets
+const RU='ru-RU';
+// the alphabet depends on the language: CODE (character -> code), TABLE (code -> character) and LESSONS follow it
+let LANG,CODE,TABLE,LESSONS;
+function setLang(l){
+  LANG=l;const al=l===RU?CYR:LAT;
+  CODE={...al,...EXT};TABLE=Object.fromEntries(Object.entries(CODE).map(([c,k])=>[k,c]));
+  // lessons: letters by code length (1 symbol, 2, 3, 4+), then digits, then punctuation
+  LESSONS=[1,2,3,4].map(n=>Object.keys(al).filter(c=>Math.min(al[c].length,4)===n)).concat(['12345','67890',".,?'!/()",'&:;=+-_"$@'].map(s=>[...s]));
+}
 const esc=s=>s.replace(/[&<>]/g,c=>'&#'+c.charCodeAt(0)+';');
 // Timing is relative to a dot unit u (ms) that adapts to the player's speed, like a real decoder:
 // press >= 2u = dash; idle g*u ends a letter; idle 5u = space (word=1; otherwise spaces are automatic). u0 = starting unit.
@@ -403,7 +411,7 @@ const I18N={
   refEyebrow:'02 / Reference',refTitle:'Morse code chart',refSub:'Every character the game teaches. Circles are dots, bars are dashes.',refLetters:'Letters',refNumbers:'Numbers',refSymbols:'Symbols',
   keyHint:'Press any key, click or tap',lgDot:'Short click = dot',lgDash:'Long hold = dash',lgTent:'Undecided',lgOn:'Settled',
   howto:'Backspace clears · Esc returns to the menu',footer:'Tap. Hold. Learn.',source:'Source code',
-  short:'SHORT click',long:'LONG hold',pageAbc:'Letters A–Z',pageNum:'Numbers 0–9',pageSym:'Symbols ? ! @',titleNum:'NUMBERS',titleSym:'SYMBOLS'},
+  short:'SHORT click',long:'LONG hold',pageAbc:'Letters A–Z',pageCyr:'Letters А–Я',pageNum:'Numbers 0–9',pageSym:'Symbols ? ! @',titleNum:'NUMBERS',titleSym:'SYMBOLS'},
 'pt-BR':{docTitle:'Morse · Aprenda código Morse digitando',navPlay:'Praticar',navHow:'Como funciona',navRef:'Tabela',skip:'Pular para o conteúdo',langLabel:'Idioma',themeToggle:'Alternar tema claro/escuro',
   heroA:'Aprenda Morse',heroB:'digitando de verdade.',heroSub:'Um jogo no navegador que ensina código Morse com um mapa ao vivo. Toque para um ponto, segure para um traço e veja a árvore do código se acender enquanto você digita.',
   chipAny:'Qualquer tecla ou botão do mouse',chipAuto:'Fim de letra automático',chipChars:'A–Z · 0–9 · ? ! @',
@@ -419,7 +427,7 @@ const I18N={
   refEyebrow:'02 / Referência',refTitle:'Tabela do código Morse',refSub:'Todos os caracteres que o jogo ensina. Círculos são pontos, barras são traços.',refLetters:'Letras',refNumbers:'Números',refSymbols:'Símbolos',
   keyHint:'Pressione qualquer tecla, clique ou toque',lgDot:'Toque curto = ponto',lgDash:'Segurar = traço',lgTent:'Indefinido',lgOn:'Definido',
   howto:'Backspace apaga · Esc volta ao menu',footer:'Toque. Segure. Aprenda.',source:'Código-fonte',
-  short:'toque CURTO',long:'segure LONGO',pageAbc:'Letras A–Z',pageNum:'Números 0–9',pageSym:'Símbolos ? ! @',titleNum:'NÚMEROS',titleSym:'SÍMBOLOS'},
+  short:'toque CURTO',long:'segure LONGO',pageAbc:'Letras A–Z',pageCyr:'Letras А–Я',pageNum:'Números 0–9',pageSym:'Símbolos ? ! @',titleNum:'NÚMEROS',titleSym:'SÍMBOLOS'},
 'es-ES':{docTitle:'Morse · Aprende código Morse tecleando',navPlay:'Practicar',navHow:'Cómo funciona',navRef:'Tabla',skip:'Saltar al contenido',langLabel:'Idioma',themeToggle:'Cambiar tema claro/oscuro',
   heroA:'Aprende Morse',heroB:'tecleándolo de verdad.',heroSub:'Un juego para el navegador que enseña código Morse con un mapa en vivo. Toca para un punto, mantén para una raya y mira cómo se ilumina el árbol del código mientras tecleas.',
   chipAny:'Cualquier tecla o botón del ratón',chipAuto:'Final de letra automático',chipChars:'A–Z · 0–9 · ? ! @',
@@ -435,7 +443,23 @@ const I18N={
   refEyebrow:'02 / Referencia',refTitle:'Tabla del código Morse',refSub:'Todos los caracteres que enseña el juego. Los círculos son puntos y las barras son rayas.',refLetters:'Letras',refNumbers:'Números',refSymbols:'Símbolos',
   keyHint:'Pulsa cualquier tecla, haz clic o toca',lgDot:'Toque corto = punto',lgDash:'Mantener = raya',lgTent:'Sin decidir',lgOn:'Definido',
   howto:'Backspace borra · Esc vuelve al menú',footer:'Toca. Mantén. Aprende.',source:'Código fuente',
-  short:'toque CORTO',long:'mantén LARGO',pageAbc:'Letras A–Z',pageNum:'Números 0–9',pageSym:'Símbolos ? ! @',titleNum:'NÚMEROS',titleSym:'SÍMBOLOS'}};
+  short:'toque CORTO',long:'mantén LARGO',pageAbc:'Letras A–Z',pageCyr:'Letras А–Я',pageNum:'Números 0–9',pageSym:'Símbolos ? ! @',titleNum:'NÚMEROS',titleSym:'SÍMBOLOS'},
+'ru-RU':{docTitle:'Морзе · Учи азбуку Морзе, набирая её',navPlay:'Практика',navHow:'Как это работает',navRef:'Таблица',skip:'Перейти к содержимому',langLabel:'Язык',themeToggle:'Переключить светлую/тёмную тему',
+  heroA:'Учи азбуку Морзе,',heroB:'набирая её сам.',heroSub:'Игра в браузере, которая учит азбуке Морзе с живой картой. Коротко нажми — точка, удерживай — тире, и смотри, как загорается дерево кода.',
+  chipAny:'Любая клавиша или кнопка мыши',chipAuto:'Авто-конец буквы',chipChars:'А–Я · 0–9 · ? ! @',
+  setupEyebrow:'Практика',setupTitle:'Настрой сессию',diff:'Сложность',easy:'Легко',medium:'Средне',hard:'Сложно',
+  easyD:'Медленный темп, буквы и путь подсказаны',mediumD:'Обычный темп, буквы видны, подсказка после ошибки',hardD:'Быстрый темп, без букв, для пробела нужна долгая пауза',
+  mode:'Режим',fund:'Основы',fundD:'Учи буквы урок за уроком',texts:'Тексты',textsD:'Пиши слова и фразы азбукой Морзе',free:'Свободный',freeD:'Набирай что угодно и смотри расшифровку',
+  lesson:'Урок',start:'Начать практику',menu:'Меню',next:'Дальше',done:'Отлично!',time:'Время',errors:'Ошибки',acc:'Точность',expected:'ожидалось',
+  wordHint:'сделай долгую паузу для пробела',unlocked:'Следующий урок открыт!',
+  howEyebrow:'01 / Как это работает',howTitle:'Три идеи, без инструкции',
+  how1T:'Набирай',how1D:'Нажми любую клавишу или кнопку мыши. Короткое нажатие — точка, долгое — тире, и пока держишь, звучит тон.',
+  how2T:'Следуй карте',how2D:'Путь загорается от антенны. Жёлтый — нажатие ещё может стать тире; зелёный — оно уже определено.',
+  how3T:'Не останавливайся',how3D:'Буквы заканчиваются сами, как в настоящем декодере. Игра подстраивается под твою скорость и показывает её в WPM.',
+  refEyebrow:'02 / Справочник',refTitle:'Таблица азбуки Морзе',refSub:'Все знаки, которым учит игра. Кружки — точки, полоски — тире.',refLetters:'Буквы',refNumbers:'Цифры',refSymbols:'Знаки',
+  keyHint:'Нажми любую клавишу, кликни или коснись',lgDot:'Короткий клик = точка',lgDash:'Удержание = тире',lgTent:'Не определено',lgOn:'Определено',
+  howto:'Backspace стирает · Esc — в меню',footer:'Нажми. Удержи. Выучи.',source:'Исходный код',
+  short:'КОРОТКИЙ клик',long:'ДОЛГОЕ удержание',pageAbc:'Буквы A–Z',pageCyr:'Буквы А–Я',pageNum:'Цифры 0–9',pageSym:'Знаки ? ! @',titleNum:'ЦИФРЫ',titleSym:'ЗНАКИ'}};
 
 const PHRASES={
 'en-US':{easy:['SOS','HI','YES','NO','HELLO','MORSE','CODE','RADIO','SIGNAL','TEST','123','SOS 911'],
@@ -446,26 +470,33 @@ const PHRASES={
   hard:['A PRÁTICA LEVA À PERFEIÇÃO','TODAS AS ESTAÇÕES EM ESCUTA','QUEM NÃO ARRISCA NÃO PETISCA','DEVAGAR SE VAI AO LONGE','JANTE QUEIJO COM FIGOS E BEBA WHISKY','ENCONTRO ÀS 10:30, PORTÃO 7!','ESCREVA: ANA@EMAIL.COM','QUANTO É 2+2=4?']},
 'es-ES':{easy:['SOS','SÍ','NO','HOLA','SOL','MAR','CASA','RADIO','SEÑAL','CÓDIGO','123','SOS 112'],
   medium:['BUENOS DÍAS','HOLA MUNDO','HASTA LUEGO','TODO BIEN','LA SEÑAL ES CLARA','ENVÍA AYUDA YA','¡HOLA, MUNDO!','SALA 42, PLANTA 7'],
-  hard:['LA PRÁCTICA HACE AL MAESTRO','TODAS LAS ESTACIONES A LA ESCUCHA','POCO A POCO SE VA LEJOS','EL VELOZ MURCIÉLAGO HINDÚ COMÍA FELIZ CARDILLO Y KIWI','QUEDAMOS A LAS 10:30, PUERTA 7!','ESCRIBE: ANA@CORREO.COM','¿SON LAS 10:30?']}};
+  hard:['LA PRÁCTICA HACE AL MAESTRO','TODAS LAS ESTACIONES A LA ESCUCHA','POCO A POCO SE VA LEJOS','EL VELOZ MURCIÉLAGO HINDÚ COMÍA FELIZ CARDILLO Y KIWI','QUEDAMOS A LAS 10:30, PUERTA 7!','ESCRIBE: ANA@CORREO.COM','¿SON LAS 10:30?']},
+'ru-RU':{easy:['СОС','ДА','НЕТ','ПРИВЕТ','МИР','МОРЗЕ','РАДИО','СИГНАЛ','ТЕСТ','123','СОС 112'],
+  medium:['ДОБРОЕ УТРО','ПРИВЕТ, МИР!','ДО СКОРОЙ ВСТРЕЧИ','КАК ДЕЛА','СИГНАЛ ЧЁТКИЙ','ПРИШЛИТЕ ПОМОЩЬ','КОМНАТА 42, ЭТАЖ 7','СПАСИБО БОЛЬШОЕ'],
+  hard:['ПРАКТИКА ДЕЛАЕТ МАСТЕРА','ВСЕМ СТАНЦИЯМ ВНИМАНИЕ','СЪЕШЬ ЖЕ ЕЩЁ ЭТИХ МЯГКИХ ФРАНЦУЗСКИХ БУЛОК, ДА ВЫПЕЙ ЧАЮ','ВСТРЕЧА В 10:30, ВЫХОД 7!','ПИШИТЕ: ИВАН@ПОЧТА.РФ','СКОЛЬКО БУДЕТ 2+2=4?']}};
 
-// accents are dropped (Ã→A, Ç→C, Ñ→N); anything without a Morse code is ignored
-const norm=s=>[...s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase()].filter(c=>c===' '||CODE[c]).join('').replace(/\s+/g,' ').trim();
+// accents are dropped (Ã→A, Ç→C, Ñ→N; Russian Ё→Е, Ъ→Ь); anything without a Morse code is ignored
+const norm=s=>{s=s.toUpperCase();s=LANG===RU?s.replace(/Ё/g,'Е').replace(/Ъ/g,'Ь'):s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');return [...s].filter(c=>c===' '||CODE[c]).join('').replace(/\s+/g,' ').trim()};
 const fmt=s=>[...s].map(c=>c==='.'?'·':'−').join(' ');
 // hint for the character to key: symbols done, the next one highlighted and spelled out (short click / long hold)
 function tip(ch,live,T){
-  const k=CODE[ch],ok=k.startsWith(live)?live.length:0,nx=k[ok];
+  const k=ALL[ch],ok=k.startsWith(live)?live.length:0,nx=k[ok];
   return `${esc(ch)} = ${[...k].map((s,i)=>`<span class="sy${i<ok?' dn':i===ok?' nx':''}">${s==='.'?'·':'−'}</span>`).join(' ')}`+(nx?` → <b class="nx">${nx==='.'?T.short:T.long}</b>`:'');
 }
 console.assert(new Set(Object.values(NODES).map(n=>n[0])).size===26&&Object.keys(NODES).every(c=>c.length===1||NODES[c.slice(0,-1)]),'map must be a full A-Z tree');
-console.assert(Object.keys(TABLE).length===Object.keys(CODE).length&&Object.keys(CODE).length===26+10+18,'codes must be unique');
-// phrases may only lose accents/¿¡; any other dropped character means it has no Morse code
-console.assert(Object.values(PHRASES).every(p=>Object.values(p).flat().every(s=>norm(s).length>=s.replace(/[¿¡]/g,'').length)),'phrase uses a character without code');
+// per alphabet: codes are unique, and phrases may only lose accents/¿¡ (any other dropped character has no Morse code)
+for(const l of Object.keys(I18N)){
+  setLang(l);
+  console.assert(Object.keys(TABLE).length===Object.keys(CODE).length&&Object.keys(CODE).length===(l===RU?31:26)+10+18,'codes must be unique');
+  console.assert(Object.values(PHRASES[l]).flat().every(s=>norm(s).length>=s.replace(/[¿¡]/g,'').length),'phrase uses a character without code');
+}
 console.assert(Object.keys(I18N['en-US']).every(k=>Object.values(I18N).every(t=>t[k])),'every language needs every string');
 
 const $=s=>document.querySelector(s);
 const store=(()=>{try{return localStorage}catch{return {}}})();
-const autoLang=()=>{const l=navigator.language||'';return l.startsWith('pt')?'pt-BR':l.startsWith('es')?'es-ES':'en-US'};
+const autoLang=()=>{const l=navigator.language||'';return l.startsWith('pt')?'pt-BR':l.startsWith('es')?'es-ES':l.startsWith('ru')?RU:'en-US'};
 const S={lang:I18N[store.morseLang]?store.morseLang:autoLang(),diff:DIFF[store.morseDiff]?store.morseDiff:'easy',mode:'fund',lesson:0,page:'abc',active:false,held:new Set(),cur:''};
+setLang(S.lang);
 
 // ---- map ----
 const NS='http://www.w3.org/2000/svg',N={},E={};
@@ -481,8 +512,8 @@ for(const [code,[L,x,y,dx,dy]] of Object.entries(NODES)){
 // pages: the card from the photo (letters) + auto-laid-out trees for digits and symbols (dot = left, dash = right)
 const P={abc:{svg:$('#map'),N,E,ant:$('#ant')}},GX=34,GY=62;
 function extPage(chars){
-  const set=new Set(['']);
-  for(const c of chars){const k=CODE[c];for(let i=1;i<=k.length;i++)set.add(k.slice(0,i))}
+  const set=new Set(['']),lbl={};
+  for(const c of chars){const k=ALL[c];lbl[k]=c;for(let i=1;i<=k.length;i++)set.add(k.slice(0,i))}
   let slot=0,deep=0;const pos={};
   (function walk(c,d){ // leaves take consecutive slots, a parent sits over its children
     const xs=['.','-'].map(s=>c+s).filter(k=>set.has(k)).map(k=>walk(k,d+1));
@@ -496,7 +527,7 @@ function extPage(chars){
   const ttl=mk('text',{class:'ttl',x:36,y:50},svg),eg=mk('g',{},svg),ng=mk('g',{},svg),N={},E={};
   const ant=mk('path',{class:'ant',d:'M206 74H234L220 96ZM220 96V110M213 74L220 88L227 74',transform:`translate(${X('')-220} ${Y('')-110})`},svg);
   for(const c in pos){
-    if(!c)continue;const p=c.slice(0,-1),ch=TABLE[c],x=X(c),y=Y(c);
+    if(!c)continue;const p=c.slice(0,-1),ch=lbl[c],x=X(c),y=Y(c);
     E[c]=mk('line',{x1:X(p),y1:Y(p),x2:x,y2:y,class:'edge'},eg);
     const g=N[c]=mk('g',{class:'node'},ng);
     if(c.endsWith('.'))mk('circle',{cx:x,cy:y,r:ch?12:6},g);
@@ -505,12 +536,13 @@ function extPage(chars){
   }
   return {svg,N,E,ant,ttl};
 }
-P.num=extPage('1234567890');P.sym=extPage(".,?'!/()&:;=+-_\"$@");
-const PAGE_OF=c=>/[A-Z]/.test(c)?'abc':/[0-9]/.test(c)?'num':'sym';
-function pickPage(live){ // A-Z unless the target (or the code being keyed) doesn't fit the letters; a chip click pins a page
-  if(S.mode!=='free'){const next=S.target.slice(S.pos).trimStart()[0];return next?PAGE_OF(next):'abc'}
-  const base=S.pin||'abc';
-  return !live||live in P[base].N?base:Object.keys(P).find(k=>live in P[k].N)||base;
+P.num=extPage('1234567890');P.sym=extPage(".,?'!/()&:;=+-_\"$@");P.cyr=extPage(Object.keys(CYR).join(''));P.cyr.ttl.textContent='АЗБУКА';
+const PAGE_OF=c=>/[A-Z]/.test(c)?'abc':/[А-Я]/.test(c)?'cyr':/[0-9]/.test(c)?'num':'sym';
+const PAGES=()=>[LANG===RU?'cyr':'abc','num','sym']; // the first one is the default page
+function pickPage(live){ // the letters unless the target (or the code being keyed) doesn't fit them; a chip click pins a page
+  if(S.mode!=='free'){const next=S.target.slice(S.pos).trimStart()[0];return next?PAGE_OF(next):PAGES()[0]}
+  const base=PAGES().includes(S.pin)?S.pin:PAGES()[0];
+  return !live||live in P[base].N?base:PAGES().find(k=>live in P[k].N)||base;
 }
 // tent = the last symbol is still undecided (a press that may yet grow into a dash): shown yellow
 function paint(live,guide,tent){
@@ -537,9 +569,12 @@ function blip(f,d,type='sine',v=.15){
 
 // ---- static content: signal strip, reference chart, footer ----
 const shapes=code=>[...code].map(s=>`<i class="${s==='.'?'d':'l'}"></i>`).join('');
-(()=>{let i=0;$('#signal').innerHTML=[...'MORSE'].map(c=>`<span class="g">${[...CODE[c]].map(s=>`<i class="${s==='.'?'d':'l'}" style="--i:${i++}"></i>`).join('')}</span>`).join('')})();
-const GROUPS=[['refLetters',Object.keys(CODE).filter(c=>/[A-Z]/.test(c)).sort()],['refNumbers',[...'1234567890']],['refSymbols',Object.keys(EXT).filter(c=>!/[0-9]/.test(c))]];
-$('#chartBody').innerHTML=GROUPS.map(([k,list])=>`<div><h3 data-t="${k}"></h3><div class="chart__grid" role="list">${list.map(c=>`<div class="cell" role="listitem" aria-label="${esc(c)} ${fmt(CODE[c])}"><b>${esc(c)}</b><span aria-hidden="true">${shapes(CODE[c])}</span></div>`).join('')}</div></div>`).join('');
+(()=>{let i=0;$('#signal').innerHTML=[...'MORSE'].map(c=>`<span class="g">${[...ALL[c]].map(s=>`<i class="${s==='.'?'d':'l'}" style="--i:${i++}"></i>`).join('')}</span>`).join('')})();
+function renderChart(){
+  const groups=[['refLetters',Object.keys(CODE).filter(c=>/\p{L}/u.test(c)).sort()],['refNumbers',[...'1234567890']],['refSymbols',Object.keys(EXT).filter(c=>!/[0-9]/.test(c))]];
+  $('#chartBody').innerHTML=groups.map(([k,list])=>`<div><h3 data-t="${k}"></h3><div class="chart__grid" role="list">${list.map(c=>`<div class="cell" role="listitem" aria-label="${esc(c)} ${fmt(CODE[c])}"><b>${esc(c)}</b><span aria-hidden="true">${shapes(CODE[c])}</span></div>`).join('')}</div></div>`).join('');
+}
+renderChart();
 $('#year').textContent=new Date().getFullYear();
 
 // ---- header: language menu and theme ----
@@ -548,7 +583,8 @@ const lmOpen=o=>{lm.hidden=!o;lb.setAttribute('aria-expanded',o)};
 lb.onclick=()=>lmOpen(lm.hidden);
 lm.onclick=e=>{
   const b=e.target.closest('[data-lang]');if(!b)return;
-  S.lang=b.dataset.lang;store.morseLang=S.lang;lmOpen(false);renderMenu();extTitles();if(S.active)render();
+  lmOpen(false);if(b.dataset.lang===S.lang)return;
+  S.lang=b.dataset.lang;store.morseLang=S.lang;setLang(S.lang);renderChart();renderMenu();extTitles();if(S.active)newRound(); // another alphabet needs a new target
 };
 addEventListener('pointerdown',e=>{if(!e.target.closest('.lang'))lmOpen(false)},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!lm.hidden){lmOpen(false);lb.focus();e.stopImmediatePropagation()}},true);
@@ -590,7 +626,7 @@ function newRound(){
   }
   for(const p of Object.values(P))p.svg.classList.toggle('nolabels',!S.D.labels);
   extTitles();
-  S.page='abc';S.pin=null;$('#pages').hidden=S.mode!=='free';
+  S.page=PAGES()[0];S.pin=null;$('#pages').hidden=S.mode!=='free';
   $('#home').hidden=true;$('#game').hidden=false;document.body.classList.add('is-playing');$('#msg').textContent='';
   document.activeElement?.blur();window.scrollTo(0,0);S.active=true;render();
 }
@@ -598,7 +634,7 @@ function render(pending='',tent=false){
   const T=I18N[S.lang],free=S.mode==='free',exp=S.target[S.pos],live=S.cur+pending;
   S.page=pickPage(live);
   for(const k in P){P[k].svg.style.display=k===S.page?'':'none'}
-  document.querySelectorAll('#pages button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.page===S.page));
+  document.querySelectorAll('#pages button').forEach(b=>{b.hidden=!PAGES().includes(b.dataset.page);b.setAttribute('aria-pressed',b.dataset.page===S.page)});
   $('#target').innerHTML=[...S.target].map((c,i)=>`<span class="${i<S.pos?'ok':i===S.pos?'cur':'todo'}">${c===' '?(i===S.pos?'␣':' '):esc(c)}</span>`).join('');
   $('#target').parentElement.hidden=$('#tip').hidden=free; // free mode has no target text or hint
   $('#orig').textContent=S.orig;

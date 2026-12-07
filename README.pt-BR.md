@@ -16,7 +16,7 @@ Sem instalação, sem build, sem dependências: é um único arquivo `index.html
 - **Um mapa que acompanha você.** A tela principal é o cartão do chaveiro: círculos são pontos, barras são traços. O caminho que você digita se acende a partir da antena. Amarelo significa que o último símbolo ainda não foi decidido (o toque ainda pode virar traço); verde significa que ele está definido.
 - **Digitação contínua.** O fim de cada letra é detectado automaticamente, como num decodificador de verdade. O jogo mede a sua velocidade (exibida em WPM) e se adapta a ela, então você pode digitar palavras inteiras sem esperar.
 - **Além do A–Z.** Números `0–9` e pontuação (`. , ? ' ! / ( ) & : ; = + - _ " $ @`) têm páginas próprias no mapa. O A–Z é sempre o padrão; o jogo só troca de página quando o próximo caractere não é uma letra.
-- **Três idiomas.** Inglês (en-US), português (pt-BR) e espanhol (es-ES), na interface e nos textos de prática. O idioma é escolhido pelo seu navegador, lembrado e pode ser trocado no menu do cabeçalho.
+- **Quatro idiomas.** Inglês (en-US), português (pt-BR), espanhol (es-ES) e russo (ru-RU), na interface e nos textos de prática. O russo usa o alfabeto cirílico e tem uma página própria А–Я no mapa, com `Ё` digitado como `Е` e `Ъ` como `Ь`. O idioma é escolhido pelo seu navegador, lembrado e pode ser trocado no menu do cabeçalho.
 - **Temas claro e escuro.** Amarelo e preto por padrão, com um tema claro a um clique no cabeçalho. Sua escolha é lembrada.
 - **Uma tabela de referência.** A página inicial lista o código Morse de todos os caracteres que o jogo ensina.
 
@@ -59,7 +59,7 @@ e acesse <http://localhost:8000>.
 
 ## Observações
 
-- O mapa cobre as 26 letras, os 10 números e as 18 pontuações listadas acima; outros caracteres são ignorados nos textos de prática.
+- O mapa cobre as 26 letras (31 em russo), os 10 números e as 18 pontuações listadas acima; outros caracteres são ignorados nos textos de prática.
 - O som usa a Web Audio API e só começa depois da sua primeira tecla ou clique, como os navegadores exigem.
 
 ## Licença
